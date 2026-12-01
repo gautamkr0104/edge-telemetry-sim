@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"strings"
 
 	"github.com/gautamkr0104/edge-telemetry-sim/pkg/frame"
 )
@@ -14,6 +15,14 @@ import (
 type jsonRecord struct {
 	frame.Telemetry
 	Hex string `json:"hex"`
+}
+
+func decodeHexFrame(hexInput string) (frame.Telemetry, error) {
+	raw, err := hex.DecodeString(strings.TrimSpace(hexInput))
+	if err != nil {
+		return frame.Telemetry{}, fmt.Errorf("invalid hex payload: %w", err)
+	}
+	return frame.Decode(raw)
 }
 
 func generateSample(rng *rand.Rand, seq uint16) frame.Telemetry {
@@ -30,7 +39,21 @@ func main() {
 	seed := flag.Int64("seed", 42, "deterministic PRNG seed")
 	format := flag.String("format", "json", "output format: json, csv, or hex")
 	corruptCRC := flag.Bool("corrupt-crc", false, "flip last CRC byte to simulate corrupted firmware frames")
+	decodeHex := flag.String("decode", "", "hex-encoded 12-byte frame to decode and verify")
 	flag.Parse()
+
+	if *decodeHex != "" {
+		decoded, err := decodeHexFrame(*decodeHex)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "decode error: %v\n", err)
+			os.Exit(1)
+		}
+		if err := json.NewEncoder(os.Stdout).Encode(decoded); err != nil {
+			fmt.Fprintf(os.Stderr, "json error: %v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	if *count <= 0 {
 		fmt.Fprintln(os.Stderr, "--count must be > 0")
