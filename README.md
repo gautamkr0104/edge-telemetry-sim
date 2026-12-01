@@ -1,5 +1,7 @@
 # edge-telemetry-sim
 
+[![Go CI](https://github.com/gautamkr0104/edge-telemetry-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/gautamkr0104/edge-telemetry-sim/actions/workflows/ci.yml)
+
 Deterministic edge-AI & microcontroller sensor telemetry frame encoder, CRC-16/CCITT validator, and simulator CLI written in Go.
 
 ## Binary Frame Layout (12 bytes)
@@ -16,6 +18,13 @@ Deterministic edge-AI & microcontroller sensor telemetry frame encoder, CRC-16/C
 ## Usage
 
 ```bash
+# Generate deterministic JSON, CSV, or hex telemetry frames
 go run ./cmd/telemetry-sim --count 5 --seed 42 --format json
-go test ./...
+go run ./cmd/telemetry-sim --count 3 --format csv --corrupt-crc
+
+# Decode and CRC-verify a 12-byte hex frame
+go run ./cmd/telemetry-sim --decode 4b440001099217e80eecabcd
+
+# Run unit tests with race detector
+go test -race ./...
 ```
