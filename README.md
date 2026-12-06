@@ -4,6 +4,7 @@
 
 Deterministic edge-AI & microcontroller sensor telemetry frame encoder, CRC-16/CCITT validator, and simulator CLI written in Go.
 
+
 ## Binary Frame Layout (12 bytes)
 
 | Offset | Size | Field | Unit / Format |
